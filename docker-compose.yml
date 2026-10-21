@@ -1,0 +1,40 @@
+# PostgreSQL for local development.
+#   docker compose up -d
+#   docker compose ps
+#   docker compose down          # stop, keep data
+#   docker compose down -v       # stop and delete the database volume
+#
+# Redis is included but commented out: it is only needed for future
+# leaderboards and multiplayer, not for the MVP.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: movieguess_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: movieguess
+      POSTGRES_PASSWORD: movieguess
+      POSTGRES_DB: movieguess
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U movieguess"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: movieguess_redis
+  #   restart: unless-stopped
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+
+volumes:
+  postgres_data:
+  # redis_data:
