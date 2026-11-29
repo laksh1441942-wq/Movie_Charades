@@ -4,20 +4,86 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movieguess/models/game_result.dart';
+import 'package:movieguess/models/multiplayer_room.dart';
 import 'package:movieguess/models/question.dart';
 import 'package:movieguess/screens/result_screen.dart';
 import 'package:movieguess/services/game_controller.dart';
 import 'package:movieguess/theme/app_theme.dart';
-import 'package:movieguess/widgets/answer_button.dart';
 
 void main() {
+  group('Multiplayer room models', () {
+    test('parses masked chat and round state', () {
+      final state = MultiplayerRoomState.fromJson({
+        'room_code': 'ABC123',
+        'status': 'playing',
+        'phase': 'playing',
+        'players': [
+          {
+            'player_name': 'Host',
+            'score': 300,
+            'is_host': true,
+            'points_this_round': 300,
+          },
+        ],
+        'leaderboard': [
+          {
+            'player_name': 'Host',
+            'score': 300,
+            'is_host': true,
+            'points_this_round': 0,
+          },
+        ],
+        'round_number': 1,
+        'total_rounds': 5,
+        'question': {
+          'frame_id': 9,
+          'image_url': '/static/frames/opaque.png',
+          'license_name': 'CC0',
+          'attribution': null,
+          'source_url': null,
+          'difficulty': 'easy',
+          'category': null,
+          'question_number': 1,
+          'total_questions': 5,
+          'time_limit': 0,
+        },
+        'time_remaining': 60,
+        'chat': [
+          {
+            'player_name': 'Host',
+            'text': 'Guessed correctly!',
+            'is_correct': true,
+            'points_awarded': 300,
+            'created_at': '2026-01-01T00:00:00Z',
+          },
+        ],
+        'correct_title': null,
+        'round_scores': [
+          {
+            'player_name': 'Host',
+            'score': 300,
+            'is_host': true,
+            'points_this_round': 300,
+          },
+        ],
+      });
+
+      expect(state.roomCode, 'ABC123');
+      expect(state.timeRemaining, 60);
+      expect(state.chat.single.text, 'Guessed correctly!');
+      expect(state.correctTitle, isNull);
+      expect(state.question?.frameId, 9);
+    });
+  });
+
   group('Question model', () {
     test('parses the backend payload', () {
       final question = Question.fromJson({
-        'question_id': 15,
-        'dialogue_id': 5,
-        'audio_url': '/static/audio/x.wav',
-        'options': ['3 Idiots', 'Dangal', 'Chhichhore', 'PK'],
+        'frame_id': 15,
+        'image_url': '/static/frames/clue.jpg',
+        'license_name': 'CC BY 4.0',
+        'attribution': 'Creator',
+        'source_url': 'https://example.com/source',
         'difficulty': 'medium',
         'category': 'bollywood',
         'question_number': 3,
@@ -25,19 +91,17 @@ void main() {
         'time_limit': 10,
       });
 
-      expect(question.questionId, 15);
-      expect(question.options, hasLength(4));
+      expect(question.frameId, 15);
+      expect(question.imageUrl, '/static/frames/clue.jpg');
       expect(question.difficulty, 'medium');
       expect(question.timeLimit, 10);
     });
 
-    test('has no field for the correct answer', () {
-      // The backend must never send the answer before the player responds.
+    test('does not contain the movie title', () {
       final question = Question.fromJson({
-        'question_id': 1,
-        'dialogue_id': 1,
-        'audio_url': '/a.wav',
-        'options': ['A', 'B', 'C', 'D'],
+        'frame_id': 1,
+        'image_url': '/static/frames/opaque.jpg',
+        'license_name': 'CC0',
         'difficulty': 'easy',
         'category': null,
         'question_number': 1,
@@ -45,19 +109,14 @@ void main() {
         'time_limit': 10,
       });
 
-      expect(
-        question.toString(),
-        isNot(contains('correct')),
-        reason: 'Question must not carry an answer key',
-      );
+      expect(question.toString(), isNot(contains('The Secret Movie')));
     });
 
     test('progress reflects position in the game', () {
       final question = Question.fromJson({
-        'question_id': 1,
-        'dialogue_id': 1,
-        'audio_url': '/a.wav',
-        'options': ['A', 'B', 'C', 'D'],
+        'frame_id': 1,
+        'image_url': '/static/frames/opaque.jpg',
+        'license_name': 'CC0',
         'difficulty': 'easy',
         'category': null,
         'question_number': 5,
@@ -105,57 +164,10 @@ void main() {
     });
   });
 
-  group('AnswerButton', () {
-    testWidgets('shows the option letter and label', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          home: Scaffold(
-            body: AnswerButton(label: '3 Idiots', index: 1, onTap: () {}),
-          ),
-        ),
-      );
-
-      expect(find.text('A'), findsOneWidget);
-      expect(find.text('3 Idiots'), findsOneWidget);
-    });
-
-    testWidgets('is tappable while idle', (tester) async {
-      var tapped = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AnswerButton(label: 'Dangal', index: 2, onTap: () => tapped = true),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Dangal'));
-      expect(tapped, isTrue);
-    });
-
-    testWidgets('does not fire when disabled', (tester) async {
-      var tapped = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AnswerButton(
-              label: 'Dangal',
-              index: 2,
-              state: AnswerState.correct,
-              onTap: () => tapped = true,
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Dangal'));
-      expect(tapped, isFalse);
-    });
-  });
-
   group('ResultSheet', () {
-    testWidgets('shows points and the correct title for a right answer', (tester) async {
+    testWidgets('shows points and the correct title for a right answer', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark,

@@ -1,4 +1,4 @@
-/// "Question 3 / 10" plus the progress bar.
+/// "Frame 3 / 10" plus the progress bar.
 library;
 
 import 'package:flutter/material.dart';
@@ -28,7 +28,7 @@ class QuestionHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Question $questionNumber / $totalQuestions',
+              'Frame $questionNumber / $totalQuestions',
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             if (difficulty != null)

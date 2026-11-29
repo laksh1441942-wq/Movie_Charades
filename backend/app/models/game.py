@@ -1,16 +1,20 @@
 """Game session models.
 
-Game          -> one play-through (score, streak, start/finish time).
-GameAnswer    -> one row per question served in that game.
-
-A GameAnswer row is created as soon as a question is served, so the row doubles
-as the "questions already asked in this game" list that question_service uses to
-avoid duplicates. Fields that depend on the player's answer stay NULL until then.
+Game -> one play-through (score, streak, start/finish time).
 """
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, func
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.types import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -47,7 +51,12 @@ class Game(Base):
 
 
 class GameAnswer(Base):
+    """Legacy answer rows retained for existing database compatibility."""
+
     __tablename__ = "game_answers"
+    __table_args__ = (
+        UniqueConstraint("game_id", "question_id", name="uq_game_answers_game_question"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     game_id: Mapped[str] = mapped_column(
@@ -56,12 +65,7 @@ class GameAnswer(Base):
     question_id: Mapped[int] = mapped_column(
         ForeignKey("questions.id", ondelete="CASCADE"), nullable=False
     )
-
-    # Option display order used when the question was served: a list of stored
-    # option indexes (0-3). Needed to map the client's 1-4 pick back to storage.
     option_order: Mapped[list[int] | None] = mapped_column(JSON)
-
-    # Filled in when the player answers.
     selected_option: Mapped[int | None] = mapped_column(Integer)
     is_correct: Mapped[bool | None] = mapped_column(Boolean)
     response_time: Mapped[float | None] = mapped_column(Float)

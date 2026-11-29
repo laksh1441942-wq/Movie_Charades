@@ -5,24 +5,17 @@
 /// state-management dependency to learn.
 library;
 
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../models/game_result.dart';
 import '../models/question.dart';
 import 'api_service.dart';
-import 'audio_service.dart';
 
 enum GamePhase { idle, loading, playing, answering, finished, error }
 
 class GameController extends ChangeNotifier {
   final ApiService _api;
-  final AudioService audio;
-
-  GameController({ApiService? api, AudioService? audio})
-      : _api = api ?? ApiService(),
-        audio = audio ?? AudioService();
+  GameController({ApiService? api}) : _api = api ?? ApiService();
 
   // --- State ---
   GamePhase phase = GamePhase.idle;
@@ -35,11 +28,9 @@ class GameController extends ChangeNotifier {
   int streak = 0;
   int correctAnswers = 0;
   int answeredCount = 0;
-  double remainingSeconds = 0;
   int totalQuestions = 10;
-
-  Timer? _timer;
   DateTime? _questionStartedAt;
+
   bool _disposed = false;
 
   int get questionNumber => (question?.questionNumber ?? 0);
@@ -89,58 +80,31 @@ class GameController extends ChangeNotifier {
 
       question = response.question!;
       totalQuestions = response.question!.totalQuestions;
-      remainingSeconds = response.question!.timeLimit.toDouble();
-      phase = GamePhase.playing;
       _questionStartedAt = DateTime.now();
+      phase = GamePhase.playing;
       notifyListeners();
-
-      // Load the clip, then let the player start it. Autoplay would be
-      // blocked on mobile until the first tap anyway.
-      await audio.load(question!.audioUrl);
-      await audio.play();
-
-      _startTimer();
     } on ApiException catch (e) {
       _fail(e.message);
     }
   }
 
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      // A tick can already be in flight when the app is torn down.
-      if (_disposed) return;
-
-      if (remainingSeconds <= 0) {
-        // Time is up: submit with no selection, which grades as a miss.
-        submitAnswer(null);
-        return;
-      }
-      remainingSeconds = (remainingSeconds - 0.1).clamp(0.0, remainingSeconds);
-      notifyListeners();
-    });
-  }
-
-  /// Submit an answer. [option] is 1-4, or null when the timer ran out.
-  Future<void> submitAnswer(int? option) async {
+  /// Submit a title guess. Players may submit unlimited guesses in this mode.
+  Future<void> submitAnswer(String? answer) async {
     if (!canSubmit || question == null) return;
 
-    _timer?.cancel();
     phase = GamePhase.answering;
-
-    final elapsed = _questionStartedAt == null
-        ? question!.timeLimit.toDouble()
-        : DateTime.now().difference(_questionStartedAt!).inMilliseconds / 1000.0;
 
     notifyListeners();
 
     try {
       final result = await _api.submitAnswer(
         gameId: gameId!,
-        questionId: question!.questionId,
-        // 0 tells the backend the timer ran out, which always grades wrong.
-        selectedOption: option ?? 0,
-        responseTime: elapsed.clamp(0, question!.timeLimit.toDouble()),
+        frameId: question!.frameId,
+        answer: answer ?? '',
+        responseTime: DateTime.now()
+                .difference(_questionStartedAt ?? DateTime.now())
+                .inMilliseconds /
+            1000,
       );
 
       lastAnswer = result;
@@ -163,7 +127,6 @@ class GameController extends ChangeNotifier {
   }
 
   Future<void> _finishGame() async {
-    _timer?.cancel();
     final id = gameId;
     if (id == null) return;
 
@@ -174,12 +137,10 @@ class GameController extends ChangeNotifier {
       return;
     }
     phase = GamePhase.finished;
-    await audio.replay().catchError((_) {});
     notifyListeners();
   }
 
   void _fail(String message) {
-    _timer?.cancel();
     errorMessage = message;
     phase = GamePhase.error;
     notifyListeners();
@@ -194,8 +155,6 @@ class GameController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _timer?.cancel();
-    audio.dispose();
     super.dispose();
   }
 }

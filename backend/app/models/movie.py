@@ -26,6 +26,10 @@ class Movie(Base):
         back_populates="movie",
         cascade="all, delete-orphan",
     )
+    frames: Mapped[list["MovieFrame"]] = relationship(  # noqa: F821
+        back_populates="movie",
+        cascade="all, delete-orphan",
+    )
 
     @property
     def year(self) -> str | None:

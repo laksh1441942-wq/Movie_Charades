@@ -8,6 +8,7 @@ import '../services/game_controller.dart';
 import '../theme/app_theme.dart';
 import 'game_screen.dart';
 import 'how_to_play_screen.dart';
+import 'multiplayer_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final GameController controller;
@@ -48,7 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _startGame() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => GameScreen(controller: widget.controller)),
+      MaterialPageRoute(
+        builder: (_) => GameScreen(controller: widget.controller),
+      ),
     );
     if (mounted) _loadStats(); // best score may have changed
   }
@@ -78,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Hear it.\nGuess it.\nProve it.',
+                    'Look closely.\nGuess the movie.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 20,
@@ -101,7 +104,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const HowToPlayScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const MultiplayerLobbyScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.groups_outlined, size: 20),
+                      label: const Text('Play with Friends'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const HowToPlayScreen(),
+                        ),
                       ),
                       icon: const Icon(Icons.help_outline_rounded, size: 20),
                       label: const Text('How to Play'),
@@ -109,16 +127,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 32),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 18,
+                    ),
                     decoration: AppTheme.panelDecoration,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         _Stat(
-                          label: 'Questions',
+                          label: 'Max frames per game',
                           value: '$questionCount',
                         ),
-                        Container(width: 1, height: 34, color: AppColors.divider),
+                        Container(
+                          width: 1,
+                          height: 34,
+                          color: AppColors.divider,
+                        ),
                         _Stat(
                           label: 'Best Score',
                           value: _loading ? '—' : '$_bestScore',

@@ -1,22 +1,19 @@
-"""Question schemas.
-
-`QuestionOut` deliberately has no correct answer field. The client only learns
-the answer after submitting, via `AnswerResultOut`.
-"""
+"""Schemas for image-frame guessing rounds."""
 
 from pydantic import BaseModel, Field
 
 
 class QuestionOut(BaseModel):
-    question_id: int = Field(..., description="Unique id of the question to answer.")
-    dialogue_id: int = Field(..., description="Id of the dialogue the audio belongs to.")
-    audio_url: str = Field(..., description="URL of the audio clip to play.")
-    options: list[str] = Field(..., description="Four movie titles, in a random order.")
+    frame_id: int = Field(..., description="Unique id of the frame to answer.")
+    image_url: str = Field(..., description="URL of the movie frame clue.")
+    license_name: str = Field(..., description="License or rights basis for the still.")
+    attribution: str | None = Field(None, description="Required credit for the still, if any.")
+    source_url: str | None = Field(None, description="Source or license details URL.")
     difficulty: str = Field(..., description="easy | medium | hard | expert")
     category: str | None = Field(None, description="Optional grouping, e.g. 'bollywood'.")
     question_number: int = Field(..., description="1-based position of this question in the game.")
     total_questions: int = Field(..., description="How many questions this game has.")
-    time_limit: int = Field(..., description="Seconds allowed to answer.")
+    time_limit: int = Field(0, description="Zero means unlimited time.")
 
 
 class NextQuestionOut(BaseModel):

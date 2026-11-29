@@ -1,12 +1,10 @@
-/// Question model as sent by GET /api/game/question.
-///
-/// Note: there is deliberately no correct-answer field here. The backend only
-/// reveals the answer after the player submits.
+/// A random movie-frame clue returned by GET /api/game/question.
 class Question {
-  final int questionId;
-  final int dialogueId;
-  final String audioUrl;
-  final List<String> options;
+  final int frameId;
+  final String imageUrl;
+  final String licenseName;
+  final String? attribution;
+  final String? sourceUrl;
   final String difficulty;
   final String? category;
   final int questionNumber;
@@ -14,10 +12,11 @@ class Question {
   final int timeLimit;
 
   const Question({
-    required this.questionId,
-    required this.dialogueId,
-    required this.audioUrl,
-    required this.options,
+    required this.frameId,
+    required this.imageUrl,
+    required this.licenseName,
+    this.attribution,
+    this.sourceUrl,
     required this.difficulty,
     this.category,
     required this.questionNumber,
@@ -26,10 +25,11 @@ class Question {
   });
 
   factory Question.fromJson(Map<String, dynamic> json) => Question(
-        questionId: json['question_id'] as int,
-        dialogueId: json['dialogue_id'] as int,
-        audioUrl: json['audio_url'] as String,
-        options: (json['options'] as List<dynamic>).cast<String>(),
+        frameId: json['frame_id'] as int,
+        imageUrl: json['image_url'] as String,
+        licenseName: json['license_name'] as String,
+        attribution: json['attribution'] as String?,
+        sourceUrl: json['source_url'] as String?,
         difficulty: json['difficulty'] as String,
         category: json['category'] as String?,
         questionNumber: json['question_number'] as int,

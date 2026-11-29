@@ -22,14 +22,14 @@ class HowToPlayScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: const [
                   _Step(
-                    emoji: '🎧',
-                    title: 'Listen',
-                    body: 'Press play on the audio clue. You can replay it as often as you like.',
+                    emoji: '🖼️',
+                    title: 'Study the frame',
+                    body: 'A random still from a movie appears on screen.',
                   ),
                   _Step(
                     emoji: '🎯',
                     title: 'Guess',
-                    body: 'Pick the movie you think the clip is from before the timer runs out.',
+                    body: 'Type the movie title and submit your guess.',
                   ),
                   _Step(
                     emoji: '⚡',

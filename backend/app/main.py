@@ -17,9 +17,10 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.database import Base, engine
-from app.routes import game, health, movies
+from app.routes import game, health, multiplayer
 
 STATIC_DIR = Path(__file__).parent / "static"
+WEB_DIR = Path(__file__).parent / "web"
 
 # SQL statement echo is controlled by DEBUG in config.py; INFO for everything else.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -41,7 +42,7 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description=(
-        "Audio movie identification game API.\n\n"
+        "Random movie-frame guessing game API.\n\n"
         "Flow: `POST /api/game/start` -> `GET /api/game/question` -> "
         "`POST /api/game/answer` (x N) -> `POST /api/game/finish`.\n\n"
         "The correct answer is never included in the question payload; it is "
@@ -97,15 +98,18 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
     )
 
 
-# Serves placeholder audio from app/static (no copyrighted files).
+# Serves pre-extracted, authorized frame images from app/static.
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 app.include_router(health.router)
 app.include_router(game.router)
-app.include_router(movies.router)
+app.include_router(multiplayer.router)
 
+if WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+else:
 
-@app.get("/", include_in_schema=False)
-def root() -> dict:
-    """Friendly pointer to the docs."""
-    return {"message": "MovieGuess API", "docs": "/docs"}
+    @app.get("/", include_in_schema=False)
+    def root() -> dict:
+        """Friendly pointer to the API docs when no web bundle is installed."""
+        return {"message": "MovieGuess API", "docs": "/docs"}

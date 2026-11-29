@@ -4,7 +4,6 @@ library;
 /// Result of POST /api/game/answer.
 class AnswerResult {
   final bool correct;
-  final int correctOption;
   final String correctText;
   final int points;
   final int score;
@@ -13,7 +12,6 @@ class AnswerResult {
 
   const AnswerResult({
     required this.correct,
-    required this.correctOption,
     required this.correctText,
     required this.points,
     required this.score,
@@ -23,7 +21,6 @@ class AnswerResult {
 
   factory AnswerResult.fromJson(Map<String, dynamic> json) => AnswerResult(
         correct: json['correct'] as bool,
-        correctOption: json['correct_option'] as int,
         correctText: json['correct_text'] as String,
         points: json['points'] as int,
         score: json['score'] as int,

@@ -57,7 +57,7 @@ void main() {
     );
   });
 
-  testWidgets('plays a full 10-question game from home to final screen', (tester) async {
+  testWidgets('plays a full 10-frame game from home to final screen', (tester) async {
     await tester.pumpWidget(const MovieGuessApp());
     await tester.pump();
 
@@ -80,20 +80,15 @@ void main() {
 
     for (var questionNumber = 1; questionNumber <= 10; questionNumber++) {
       // Wait on the header, otherwise the previous question's body still matches.
-      await waitFor(tester, find.text('Question $questionNumber / 10'));
+      await waitFor(tester, find.text('Frame $questionNumber / 10'));
       expect(
         find.text('Which movie is this from?'),
         findsOneWidget,
         reason: 'question $questionNumber body never rendered',
       );
 
-      // Four options, lettered A-D.
-      for (final letter in ['A', 'B', 'C', 'D']) {
-        expect(find.text(letter), findsOneWidget, reason: 'option $letter missing');
-      }
-
-      // Always answer with option A.
-      await tester.tap(find.text('A'));
+      await tester.enterText(find.byType(TextField), 'Unknown movie');
+      await tester.tap(find.text('Submit guess'));
       await tester.pump();
 
       // The options lock and the answer is revealed on the game screen.
@@ -162,8 +157,9 @@ void main() {
     await tester.pump();
 
     for (var questionNumber = 1; questionNumber <= 10; questionNumber++) {
-      await waitFor(tester, find.text('Question $questionNumber / 10'));
-      await tester.tap(find.text('A'));
+      await waitFor(tester, find.text('Frame $questionNumber / 10'));
+      await tester.enterText(find.byType(TextField), 'Unknown movie');
+      await tester.tap(find.text('Submit guess'));
       await tester.pump();
 
       final label = questionNumber == 10 ? 'See Results' : 'See Result';
@@ -185,7 +181,7 @@ void main() {
     // Play Again must restart at question 1 with the score reset.
     await tester.tap(find.text('Play Again'));
     await tester.pump();
-    await waitFor(tester, find.text('Question 1 / 10'));
+    await waitFor(tester, find.text('Frame 1 / 10'));
     expect(find.text('GAME COMPLETE'), findsNothing);
     expect(find.text('0'), findsWidgets, reason: 'score should be reset to 0');
   });

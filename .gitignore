@@ -6,6 +6,7 @@ backend/.env
 # Python
 __pycache__/
 *.py[cod]
+backend/*.sqlite
 .venv/
 venv/
 .pytest_cache/
@@ -17,6 +18,7 @@ frontend/.dart_tool/
 frontend/.flutter-plugins
 frontend/.flutter-plugins-dependencies
 frontend/build/
+frontend/android/build/
 frontend/.packages
 frontend/pubspec.lock
 
@@ -26,6 +28,3 @@ frontend/pubspec.lock
 *.iml
 .DS_Store
 Thumbs.db
-
-# Generated placeholder audio is committed so the seed script works offline.
-# Replace with licensed audio before any real deployment.

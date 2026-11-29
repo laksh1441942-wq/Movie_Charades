@@ -27,14 +27,14 @@ def client(db):
 
 
 class TestHealthEndpoint:
-    def test_health_reports_ok(self, client, sample_questions):
+    def test_health_reports_ok(self, client, sample_frames):
         response = client.get("/api/health")
         assert response.status_code == 200
 
         body = response.json()
         assert body["status"] == "ok"
         assert body["database"] == "connected"
-        assert body["content"]["questions"] == 6
+        assert body["content"]["frames"] == len(sample_frames)
 
     def test_health_never_leaks_secrets(self, client):
         body = client.get("/api/health").text
@@ -43,60 +43,66 @@ class TestHealthEndpoint:
 
 
 class TestGameEndpoints:
-    def test_start_returns_game_id(self, client, sample_questions):
+    def test_start_returns_game_id(self, client, sample_frames):
         response = client.post("/api/game/start")
         assert response.status_code == 200
 
         body = response.json()
-        assert body["total_questions"] == 10
+        assert body["total_questions"] == len(sample_frames)
         assert len(body["game_id"]) == 36
 
-    def test_question_payload_shape(self, client, sample_questions):
+    def test_question_payload_shape(self, client, sample_frames):
         game_id = client.post("/api/game/start").json()["game_id"]
         body = client.get("/api/game/question", params={"game_id": game_id}).json()
 
         assert body["has_next"] is True
         question = body["question"]
         assert set(question.keys()) == {
-            "question_id",
-            "dialogue_id",
-            "audio_url",
-            "options",
+            "frame_id",
+            "image_url",
+            "license_name",
+            "attribution",
+            "source_url",
             "difficulty",
             "category",
             "question_number",
             "total_questions",
             "time_limit",
         }
-        assert len(question["options"]) == 4
+        assert question["image_url"].startswith("/static/frames/")
         assert question["question_number"] == 1
 
-    def test_answer_and_finish_round_trip(self, client, sample_questions):
+    def test_answer_and_finish_round_trip(self, client, sample_frames):
         game_id = client.post("/api/game/start").json()["game_id"]
         question = client.get("/api/game/question", params={"game_id": game_id}).json()["question"]
+        frame = next(frame for frame in sample_frames if frame.id == question["frame_id"])
 
         answer = client.post(
             "/api/game/answer",
             params={"game_id": game_id},
-            json={"question_id": question["question_id"], "selected_option": 1, "response_time": 2.5},
+            json={
+                "frame_id": question["frame_id"],
+                "answer": frame.movie.title,
+                "response_time": 2.5,
+            },
         )
         assert answer.status_code == 200
         assert set(answer.json().keys()) == {
-            "correct", "correct_option", "correct_text", "points", "score", "streak", "explanation"
+            "correct", "correct_text", "points", "score", "streak", "explanation"
         }
 
         result = client.post("/api/game/finish", json={"game_id": game_id}).json()
-        assert result["total"] == 10
+        assert result["total"] == len(sample_frames)
         assert result["correct"] + result["wrong"] == 1
 
-    def test_out_of_range_option_is_rejected(self, client, sample_questions):
+    def test_oversized_answer_is_rejected(self, client, sample_frames):
         game_id = client.post("/api/game/start").json()["game_id"]
         question = client.get("/api/game/question", params={"game_id": game_id}).json()["question"]
 
         response = client.post(
             "/api/game/answer",
             params={"game_id": game_id},
-            json={"question_id": question["question_id"], "selected_option": 9, "response_time": 2.0},
+            json={"frame_id": question["frame_id"], "answer": "x" * 256, "response_time": 2.0},
         )
         assert response.status_code == 422
         assert response.json()["success"] is False
@@ -116,40 +122,18 @@ class TestGameEndpoints:
         assert body["success"] is False
         assert "details" in body
 
-    def test_difficulty_filter(self, client, sample_questions):
+    def test_difficulty_filter(self, client, sample_frames):
         game_id = client.post("/api/game/start").json()["game_id"]
         question = client.get(
             "/api/game/question", params={"game_id": game_id, "difficulty": "expert"}
         ).json()["question"]
         assert question["difficulty"] == "expert"
 
-    def test_stats_endpoint(self, client, sample_questions):
+    def test_stats_endpoint(self, client, sample_frames):
         body = client.get("/api/game/stats").json()
         assert body == {"best_score": 0, "games_played": 0}
 
-
-class TestMovieEndpoints:
-    def test_list_movies(self, client, sample_movies):
-        response = client.get("/api/movies")
-        assert response.status_code == 200
-        assert [m["title"] for m in response.json()] == [
-            "3 Idiots", "Dangal", "Inception", "PK"
-        ]
-
-    def test_movie_includes_year(self, client, sample_movies):
-        movie = client.get("/api/movies", params={"limit": 1}).json()[0]
-        assert movie["year"] == "2009"
-
-    def test_get_single_movie(self, client, sample_movies):
-        movie_id = sample_movies[0].id
-        assert client.get(f"/api/movies/{movie_id}").json()["title"] == "3 Idiots"
-
-    def test_missing_movie_returns_404_envelope(self, client):
-        response = client.get("/api/movies/999999")
-        assert response.status_code == 404
-        assert response.json()["success"] is False
-
-    def test_search_is_case_insensitive(self, client, sample_movies):
-        body = client.get("/api/movies/search", params={"q": "INCE"}).json()
-        assert body["query"] == "INCE"
-        assert [m["title"] for m in body["results"]] == ["Inception"]
+    def test_start_requires_a_frame_library(self, client):
+        response = client.post("/api/game/start")
+        assert response.status_code == 409
+        assert "No movie frames" in response.json()["message"]

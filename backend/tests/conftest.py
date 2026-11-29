@@ -19,7 +19,7 @@ sys.path.insert(0, str(BACKEND_ROOT))
 sys.path.insert(0, str(BACKEND_ROOT / "scripts"))
 
 from app.database import Base  # noqa: E402
-from app.models import Dialogue, Game, Movie, Question  # noqa: E402
+from app.models import Game, Movie, MovieFrame  # noqa: E402
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL",
@@ -74,90 +74,19 @@ def sample_movies(db: Session) -> list[Movie]:
 
 
 @pytest.fixture
-def sample_questions(db: Session, sample_movies: list[Movie]) -> list[Question]:
-    """Two dialogues, five questions, mixed difficulty."""
-    dialogues = []
-    for i, movie in enumerate(sample_movies[:2]):
-        dialogue = Dialogue(
-            movie_id=movie.id,
-            dialogue_text=f"Dialogue line {i + 1}",
-            actor="Test Actor",
-            audio_url=f"/static/audio/test_{i + 1}.wav",
-            difficulty="easy" if i == 0 else "medium",
-            category="test",
+def sample_frames(db: Session, sample_movies: list[Movie]) -> list[MovieFrame]:
+    frames = [
+        MovieFrame(
+            movie_id=sample_movies[index % len(sample_movies)].id,
+            image_path=f"frames/test-{index}.jpg",
+            license_name="Test fixture",
+            difficulty=("easy", "easy", "easy", "medium", "hard", "expert")[index],
         )
-        dialogues.append(dialogue)
-    db.add_all(dialogues)
-    db.commit()
-
-    titles = [m.title for m in sample_movies]
-    questions = [
-        Question(
-            dialogue_id=dialogues[0].id,
-            difficulty="easy",
-            category="test",
-            option_1=titles[0],
-            option_2=titles[1],
-            option_3=titles[2],
-            option_4=titles[3],
-            correct_option=1,
-        ),
-        Question(
-            dialogue_id=dialogues[0].id,
-            difficulty="easy",
-            category="test",
-            option_1=titles[1],
-            option_2=titles[0],
-            option_3=titles[2],
-            option_4=titles[3],
-            correct_option=2,
-        ),
-        Question(
-            dialogue_id=dialogues[1].id,
-            difficulty="medium",
-            category="test",
-            option_1=titles[2],
-            option_2=titles[3],
-            option_3=titles[0],
-            option_4=titles[1],
-            correct_option=3,
-        ),
-        Question(
-            dialogue_id=dialogues[1].id,
-            difficulty="hard",
-            category="test",
-            option_1=titles[3],
-            option_2=titles[2],
-            option_3=titles[1],
-            option_4=titles[0],
-            correct_option=4,
-        ),
-        Question(
-            dialogue_id=dialogues[1].id,
-            difficulty="expert",
-            category="test",
-            option_1=titles[0],
-            option_2=titles[3],
-            option_3=titles[2],
-            option_4=titles[1],
-            correct_option=1,
-        ),
-        # Three easy questions in total, so the streak test can ask for
-        # difficulty="easy" three times without exhausting the pool.
-        Question(
-            dialogue_id=dialogues[1].id,
-            difficulty="easy",
-            category="test",
-            option_1=titles[1],
-            option_2=titles[2],
-            option_3=titles[3],
-            option_4=titles[0],
-            correct_option=4,
-        ),
+        for index in range(6)
     ]
-    db.add_all(questions)
+    db.add_all(frames)
     db.commit()
-    return questions
+    return frames
 
 
 @pytest.fixture

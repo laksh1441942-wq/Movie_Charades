@@ -1,0 +1,11 @@
+movie_title,image_path,license,source_url,attribution,source_timestamp_ms,difficulty,category
+Demo: Lighthouse at Dusk,frames/sample_01_lighthouse.png,Original procedural demo illustration,,,12000,easy,coastal
+Demo: Neon City,frames/sample_02_neon_city.png,Original procedural demo illustration,,,24000,medium,city
+Demo: Desert Signal,frames/sample_03_desert_signal.png,Original procedural demo illustration,,,36000,medium,desert
+Demo: Deep Blue,frames/sample_04_deep_blue.png,Original procedural demo illustration,,,48000,hard,underwater
+Demo: Midnight Forest,frames/sample_05_midnight_forest.png,Original procedural demo illustration,,,60000,medium,forest
+Demo: Last Train North,frames/sample_06_last_train.png,Original procedural demo illustration,,,72000,hard,city
+Demo: Snowbound Cabin,frames/sample_07_snowbound_cabin.png,Original procedural demo illustration,,,84000,easy,snow
+Demo: Clockwork Sky,frames/sample_08_clockwork_sky.png,Original procedural demo illustration,,,96000,hard,fantasy
+Demo: Golden Coast,frames/sample_09_golden_coast.png,Original procedural demo illustration,,,108000,easy,coastal
+Demo: Orbit Dream,frames/sample_10_orbit_dream.png,Original procedural demo illustration,,,120000,medium,science fiction

@@ -1,4 +1,4 @@
-"""Game endpoints: /api/game/*"""
+"""Solo random-frame game endpoints: /api/game/*."""
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
@@ -27,9 +27,8 @@ def start_game(db: Session = Depends(get_db)) -> GameStartOut:
     response_model=NextQuestionOut,
     summary="Get the next question",
     description=(
-        "Returns the next question for a game, including audio URL and four options. "
-        "The correct answer is never included. Questions already asked in this "
-        "game are excluded."
+        "Returns a random movie frame without its title. Frames already shown in "
+        "this game are excluded."
     ),
 )
 def get_question(
@@ -47,7 +46,7 @@ game_id: str = Query(..., description="Game session id returned by /api/game/sta
     response_model=AnswerResultOut,
     summary="Submit an answer",
     description=(
-        "Grades one answer and returns the outcome, points earned, running score "
+        "Grades a typed movie-title answer and returns the outcome, points earned, running score "
         "and streak. Answering the same question twice returns a 409."
     ),
 )
@@ -59,8 +58,8 @@ def submit_answer(
     return game_service.submit_answer(
         db,
         game_id=game_id,
-        question_id=payload.question_id,
-        selected_option=payload.selected_option,
+        frame_id=payload.frame_id,
+        answer=payload.answer,
         response_time=payload.response_time,
     )
 
