@@ -14,6 +14,7 @@ RUN apt-get update \
 RUN git clone --depth 1 --branch stable https://github.com/flutter/flutter.git /opt/flutter
 ENV PATH="/opt/flutter/bin:${PATH}"
 ENV CI=true
+ENV TAR_OPTIONS=--no-same-owner
 
 WORKDIR /build
 COPY frontend/pubspec.yaml ./
