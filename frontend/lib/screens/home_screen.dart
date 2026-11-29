@@ -70,15 +70,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 78,
-                      height: 78,
+                      width: 72,
+                      height: 72,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
@@ -101,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: AppColors.background,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 18),
                     const Text(
                       'THE MOVIE FRAME CHALLENGE',
                       textAlign: TextAlign.center,
@@ -131,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 26),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
@@ -149,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontSize: 13,
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -172,11 +172,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.help_outline_rounded, size: 18),
                       label: const Text('How to play'),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
-                        vertical: 18,
+                        vertical: 14,
                       ),
                       decoration: AppTheme.panelDecoration,
                       child: Row(
