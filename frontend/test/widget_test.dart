@@ -6,11 +6,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movieguess/models/game_result.dart';
 import 'package:movieguess/models/multiplayer_room.dart';
 import 'package:movieguess/models/question.dart';
+import 'package:movieguess/screens/multiplayer_screen.dart';
 import 'package:movieguess/screens/result_screen.dart';
 import 'package:movieguess/services/game_controller.dart';
 import 'package:movieguess/theme/app_theme.dart';
 
 void main() {
+  group('Multiplayer lobby', () {
+    testWidgets('create and join options fit a small screen', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(theme: AppTheme.dark, home: const MultiplayerLobbyScreen()),
+      );
+      await tester.pump();
+
+      expect(find.text('Bring your crew'), findsOneWidget);
+      expect(find.text('Create room'), findsOneWidget);
+      await tester.ensureVisible(find.text('Join room'));
+      await tester.pump();
+      expect(find.text('Join room'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('Multiplayer room models', () {
     test('parses masked chat and round state', () {
       final state = MultiplayerRoomState.fromJson({

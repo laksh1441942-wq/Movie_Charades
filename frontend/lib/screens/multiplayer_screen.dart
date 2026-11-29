@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/multiplayer_room.dart';
 import '../services/api_service.dart';
@@ -71,66 +72,151 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Play together',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Create a room or join a friend with their room code.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textMuted),
-                ),
-                const SizedBox(height: 28),
-                TextField(
-                  controller: _nameController,
-                  maxLength: 32,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Your player name',
-                    prefixIcon: Icon(Icons.person_outline),
+                Align(
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    alignment: Alignment.center,
+                    margin: const EdgeInsets.only(bottom: 18),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppColors.secondary.withValues(alpha: 0.28),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.groups_rounded,
+                      color: AppColors.secondary,
+                      size: 32,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: _busy ? null : _createRoom,
-                  icon: const Icon(Icons.add_circle_outline),
-                  label: const Text('Create room'),
+                const Text(
+                  'Bring your crew',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
                 ),
-                const SizedBox(height: 24),
-                const Divider(),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _codeController,
-                  maxLength: 6,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Room code',
-                    prefixIcon: Icon(Icons.key_outlined),
+                const SizedBox(height: 10),
+                const Text(
+                  'Race your friends to name each movie. Create a room or join with a code.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 15,
+                    height: 1.45,
                   ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _joinRoom,
-                  icon: const Icon(Icons.login),
-                  label: const Text('Join room'),
+                const SizedBox(height: 26),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: AppTheme.panelDecoration,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _SectionHeading(
+                        number: '01',
+                        title: 'Create a room',
+                        subtitle: 'You’ll get a code to share with friends.',
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _nameController,
+                        enabled: !_busy,
+                        maxLength: 32,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          counterText: '',
+                          labelText: 'Your player name',
+                          hintText: 'Enter a name',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: _busy ? null : _createRoom,
+                          icon: const Icon(Icons.add_rounded),
+                          label: const Text('Create room'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: AppTheme.panelDecoration,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _SectionHeading(
+                        number: '02',
+                        title: 'Join a room',
+                        subtitle: 'Enter the code your friend shared.',
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _codeController,
+                        enabled: !_busy,
+                        maxLength: 6,
+                        textCapitalization: TextCapitalization.characters,
+                        textInputAction: TextInputAction.done,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp('[A-Za-z0-9]'),
+                          ),
+                        ],
+                        onSubmitted: (_) => _joinRoom(),
+                        decoration: const InputDecoration(
+                          counterText: '',
+                          labelText: 'Room code',
+                          hintText: 'e.g. ABC123',
+                          prefixIcon: Icon(Icons.key_outlined),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _busy ? null : _joinRoom,
+                          icon: const Icon(Icons.login_rounded),
+                          label: const Text('Join room'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (_busy) ...[
-                  const SizedBox(height: 18),
-                  const Center(child: CircularProgressIndicator()),
+                  const SizedBox(height: 20),
+                  const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 16),
-                  Text(
-                    _error!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.wrong),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.wrong.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.wrong.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.wrong),
+                    ),
                   ),
                 ],
               ],
@@ -139,6 +225,61 @@ class _MultiplayerLobbyScreenState extends State<MultiplayerLobbyScreen> {
         ),
       ),
     ),
+  );
+}
+
+class _SectionHeading extends StatelessWidget {
+  final String number;
+  final String title;
+  final String subtitle;
+
+  const _SectionHeading({
+    required this.number,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppColors.primary.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          number,
+          style: const TextStyle(
+            color: AppColors.primary,
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 13,
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
   );
 }
 
@@ -168,6 +309,22 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
     super.dispose();
   }
 
+  Future<void> _copyRoomCode() async {
+    try {
+      await Clipboard.setData(ClipboardData(text: game.credentials.roomCode));
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not copy the room code.')),
+      );
+      return;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Room code copied.')));
+  }
+
   Future<void> _submitGuess() async {
     final guess = _guessController.text.trim();
     if (guess.isEmpty) return;
@@ -184,6 +341,11 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
         appBar: AppBar(
           title: Text('Room ${game.credentials.roomCode}'),
           actions: [
+            IconButton(
+              tooltip: 'Copy room code',
+              onPressed: _copyRoomCode,
+              icon: const Icon(Icons.copy_rounded),
+            ),
             IconButton(
               tooltip: 'Refresh room',
               onPressed: game.refresh,
@@ -289,64 +451,153 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
   Widget _activeRound(MultiplayerRoomState state) {
     final question = state.question;
     if (question == null) return _loadingOrError();
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Picture ${state.roundNumber} / ${state.totalRounds}'),
-              Text(
-                '${state.timeRemaining}s',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: state.timeRemaining <= 10
-                      ? AppColors.wrong
-                      : AppColors.primary,
+    final timerColor = state.timeRemaining <= 10
+        ? AppColors.wrong
+        : AppColors.primary;
+    final timerProgress = (state.timeRemaining / 60).clamp(0.0, 1.0).toDouble();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 560;
+        final frameHeight = compact
+            ? 128.0
+            : (constraints.maxWidth * 0.56).clamp(160.0, 360.0).toDouble();
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 760,
+              minHeight: constraints.maxHeight,
+              maxHeight: constraints.maxHeight,
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16, compact ? 6 : 10, 16, 10),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondary.withValues(
+                                alpha: 0.12,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              'ROUND ${state.roundNumber} / ${state.totalRounds}',
+                              style: const TextStyle(
+                                color: AppColors.secondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: timerColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.timer_outlined,
+                                  size: 18,
+                                  color: timerColor,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  '${state.timeRemaining}s',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w900,
+                                    color: timerColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: timerProgress,
+                          minHeight: 5,
+                          backgroundColor: AppColors.surfaceHigh,
+                          valueColor: AlwaysStoppedAnimation(timerColor),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.network(
-                ApiService.assetUrl(question.imageUrl),
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const ColoredBox(
-                  color: AppColors.surface,
-                  child: Center(child: Text('Could not load this frame.')),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: AppTheme.panelDecoration,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: SizedBox(
+                        height: frameHeight,
+                        width: double.infinity,
+                        child: Image.network(
+                          ApiService.assetUrl(question.imageUrl),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const ColoredBox(
+                            color: AppColors.surfaceHigh,
+                            child: Center(
+                              child: Text(
+                                'Could not load this frame.',
+                                style: TextStyle(color: AppColors.textMuted),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: compact ? 5 : 10,
+                  ),
+                  child: const Text(
+                    'Guess in the shared chat. Fast correct guesses earn more.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textMuted),
+                  ),
+                ),
+                Expanded(child: _chat(state.chat)),
+                if (game.guessFeedback != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      game.guessFeedback!,
+                      style: const TextStyle(color: AppColors.correct),
+                    ),
+                  ),
+                if (game.errorMessage != null) _errorText(game.errorMessage!),
+                _guessInput(),
+              ],
             ),
           ),
-        ),
-        const Padding(
-          padding: EdgeInsets.all(10),
-          child: Text(
-            'Guess in the shared chat. Fast correct guesses earn more.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textMuted),
-          ),
-        ),
-        Expanded(child: _chat(state.chat)),
-        if (game.guessFeedback != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text(
-              game.guessFeedback!,
-              style: const TextStyle(color: AppColors.correct),
-            ),
-          ),
-        if (game.errorMessage != null) _errorText(game.errorMessage!),
-        _guessInput(),
-      ],
+        );
+      },
     );
   }
 
@@ -388,50 +639,121 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
 
   Widget _chat(List<RoomChatMessage> messages) => Container(
     margin: const EdgeInsets.symmetric(horizontal: 12),
-    padding: const EdgeInsets.all(10),
+    padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
     decoration: AppTheme.panelDecoration,
-    child: messages.isEmpty
-        ? const Center(
-            child: Text(
-              'Guesses will appear here.',
-              style: TextStyle(color: AppColors.textMuted),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.forum_outlined,
+              color: AppColors.secondary,
+              size: 18,
             ),
-          )
-        : ListView.builder(
-            itemCount: messages.length,
-            itemBuilder: (context, index) {
-              final message = messages[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${message.playerName}: ',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      TextSpan(
-                        text: message.text,
-                        style: TextStyle(
-                          color: message.isCorrect
-                              ? AppColors.correct
-                              : AppColors.textMuted,
+            const SizedBox(width: 8),
+            const Text(
+              'Live guesses',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+            const Spacer(),
+            Text(
+              '${messages.length}',
+              style: const TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: messages.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Guesses will appear here.',
+                    style: TextStyle(color: AppColors.textMuted),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: messages.length,
+                  itemBuilder: (context, index) {
+                    final message = messages[index];
+                    final isMe =
+                        message.playerName == game.credentials.playerName;
+                    final bubbleColor = message.isCorrect
+                        ? AppColors.correct.withValues(alpha: 0.12)
+                        : isMe
+                        ? AppColors.secondary.withValues(alpha: 0.1)
+                        : AppColors.surfaceHigh;
+                    return Align(
+                      alignment: isMe
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
                         ),
-                      ),
-                      if (message.isCorrect)
-                        TextSpan(
-                          text: '  +${message.pointsAwarded}',
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
+                        decoration: BoxDecoration(
+                          color: bubbleColor,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: message.isCorrect
+                                ? AppColors.correct.withValues(alpha: 0.3)
+                                : AppColors.divider,
                           ),
                         ),
-                    ],
-                  ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isMe ? 'YOU' : message.playerName,
+                              style: TextStyle(
+                                color: message.isCorrect
+                                    ? AppColors.correct
+                                    : AppColors.textMuted,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              message.text,
+                              style: TextStyle(
+                                color: message.isCorrect
+                                    ? AppColors.correct
+                                    : AppColors.textPrimary,
+                                fontWeight: message.isCorrect
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                            if (message.isCorrect)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 3),
+                                child: Text(
+                                  '+${message.pointsAwarded} points',
+                                  style: const TextStyle(
+                                    color: AppColors.primary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
+        ),
+      ],
+    ),
   );
 
   Widget _scoreboard(MultiplayerRoomState state) => _scorePanel(
@@ -465,10 +787,29 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Align(
+              child: Container(
+                width: 58,
+                height: 58,
+                alignment: Alignment.center,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Icon(
+                  points
+                      ? Icons.emoji_events_outlined
+                      : Icons.workspace_premium,
+                  color: AppColors.primary,
+                  size: 30,
+                ),
+              ),
+            ),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 8),
             Text(
@@ -477,21 +818,66 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
               style: const TextStyle(color: AppColors.primary, fontSize: 18),
             ),
             const SizedBox(height: 20),
-            ...players.asMap().entries.map(
-              (entry) => ListTile(
-                leading: CircleAvatar(child: Text('${entry.key + 1}')),
-                title: Text(entry.value.playerName),
-                trailing: Text(
-                  points
-                      ? '+${entry.value.pointsThisRound}'
-                      : '${entry.value.score} pts',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
-                  ),
+            ...players.asMap().entries.map((entry) {
+              final rankColor = switch (entry.key) {
+                0 => AppColors.primary,
+                1 => AppColors.secondary,
+                2 => AppColors.tertiary,
+                _ => AppColors.textMuted,
+              };
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
                 ),
-              ),
-            ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceHigh,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: rankColor.withValues(alpha: 0.15),
+                      child: Text(
+                        '${entry.key + 1}',
+                        style: TextStyle(
+                          color: rankColor,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        entry.value.playerName,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    Text(
+                      points
+                          ? '+${entry.value.pointsThisRound}'
+                          : '${entry.value.score}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.primary,
+                        fontSize: 17,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Text(
+                      'pts',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
             if (points) ...[
               const SizedBox(height: 12),
               const Text(
@@ -513,13 +899,47 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
     ),
   );
 
-  Widget _playerTile(RoomPlayer player) => ListTile(
-    dense: true,
-    leading: const Icon(Icons.person_outline),
-    title: Text(player.playerName),
-    trailing: player.isHost
-        ? const Text('HOST', style: TextStyle(color: AppColors.primary))
-        : null,
+  Widget _playerTile(RoomPlayer player) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceHigh,
+      borderRadius: BorderRadius.circular(13),
+      border: Border.all(color: AppColors.divider),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.person_outline_rounded,
+          color: AppColors.secondary,
+          size: 20,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            player.playerName,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (player.isHost)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: const Text(
+              'HOST',
+              style: TextStyle(
+                color: AppColors.primary,
+                fontSize: 10,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 
   Widget _errorText(String message) => Padding(

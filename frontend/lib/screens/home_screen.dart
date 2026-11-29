@@ -60,99 +60,151 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-            child: ConstrainedBox(
-              // Keeps the layout readable on tablets.
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('🎬', style: TextStyle(fontSize: 64)),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'MovieGuess',
-                    style: TextStyle(
-                      fontSize: 40,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Look closely.\nGuess the movie.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      height: 1.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textMuted.withValues(alpha: 0.95),
-                    ),
-                  ),
-                  const SizedBox(height: 36),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _startGame,
-                      icon: const Icon(Icons.play_arrow_rounded, size: 26),
-                      label: const Text('Start Game'),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const MultiplayerLobbyScreen(),
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF111A2B), AppColors.background],
+            ),
+          ),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 78,
+                      height: 78,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.primary, Color(0xFFFF9E5E)],
                         ),
+                        borderRadius: BorderRadius.circular(26),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.2),
+                            blurRadius: 28,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(Icons.groups_outlined, size: 20),
-                      label: const Text('Play with Friends'),
+                      child: const Icon(
+                        Icons.movie_filter_rounded,
+                        size: 40,
+                        color: AppColors.background,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
+                    const SizedBox(height: 24),
+                    const Text(
+                      'THE MOVIE FRAME CHALLENGE',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.secondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'MovieGuess',
+                      style: TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'One still. One guess.\nHow many movies can you name?',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 17,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _startGame,
+                        icon: const Icon(Icons.play_arrow_rounded, size: 25),
+                        label: const Text('Play solo'),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      '$questionCount frames · Beat your best score',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const MultiplayerLobbyScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.groups_rounded, size: 21),
+                        label: const Text('Play with friends'),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    TextButton.icon(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => const HowToPlayScreen(),
                         ),
                       ),
-                      icon: const Icon(Icons.help_outline_rounded, size: 20),
-                      label: const Text('How to Play'),
+                      icon: const Icon(Icons.help_outline_rounded, size: 18),
+                      label: const Text('How to play'),
                     ),
-                  ),
-                  const SizedBox(height: 32),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 18,
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 18,
+                      ),
+                      decoration: AppTheme.panelDecoration,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _Stat(
+                              label: 'Frames per game',
+                              value: '$questionCount',
+                              accent: AppColors.secondary,
+                            ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 42,
+                            color: AppColors.divider,
+                          ),
+                          Expanded(
+                            child: _Stat(
+                              label: 'Personal best',
+                              value: _loading ? '—' : '$_bestScore',
+                              accent: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    decoration: AppTheme.panelDecoration,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _Stat(
-                          label: 'Max frames per game',
-                          value: '$questionCount',
-                        ),
-                        Container(
-                          width: 1,
-                          height: 34,
-                          color: AppColors.divider,
-                        ),
-                        _Stat(
-                          label: 'Best Score',
-                          value: _loading ? '—' : '$_bestScore',
-                          accent: AppColors.primary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -184,7 +236,8 @@ class _Stat extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
         ),
       ],
     );
