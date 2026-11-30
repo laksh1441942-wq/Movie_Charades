@@ -294,6 +294,8 @@ class MultiplayerRoomScreen extends StatefulWidget {
 
 class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
   final _guessController = TextEditingController();
+  final _chatScrollController = ScrollController();
+  List<RoomChatMessage>? _lastChatMessages;
 
   MultiplayerController get game => widget.controller;
 
@@ -306,7 +308,46 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
   @override
   void dispose() {
     _guessController.dispose();
+    _chatScrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToLatestMessage(List<RoomChatMessage> messages) {
+    final previousMessages = _lastChatMessages;
+    final hasChanged =
+        previousMessages == null ||
+        previousMessages.length != messages.length ||
+        List.generate(messages.length, (index) {
+          final previous = previousMessages[index];
+          final current = messages[index];
+          return previous.playerName != current.playerName ||
+              previous.text != current.text ||
+              previous.isCorrect != current.isCorrect ||
+              previous.pointsAwarded != current.pointsAwarded;
+        }).any((changed) => changed);
+    if (!hasChanged) return;
+
+    _lastChatMessages = List.of(messages);
+    if (messages.isEmpty) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _animateChatToLatest();
+    });
+  }
+
+  Future<void> _animateChatToLatest() async {
+    while (mounted && _chatScrollController.hasClients) {
+      final position = _chatScrollController.position;
+      if (!position.hasContentDimensions ||
+          position.maxScrollExtent - position.pixels <= 1) {
+        return;
+      }
+      await _chatScrollController.animateTo(
+        _chatScrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   Future<void> _copyRoomCode() async {
@@ -337,6 +378,7 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
     animation: game,
     builder: (context, _) {
       final state = game.state;
+      if (state != null) _scrollToLatestMessage(state.chat);
       return Scaffold(
         appBar: AppBar(
           title: Text('Room ${game.credentials.roomCode}'),
@@ -677,6 +719,7 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
                   ),
                 )
               : ListView.builder(
+                  controller: _chatScrollController,
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final message = messages[index];

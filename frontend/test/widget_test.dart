@@ -8,7 +8,9 @@ import 'package:movieguess/models/multiplayer_room.dart';
 import 'package:movieguess/models/question.dart';
 import 'package:movieguess/screens/multiplayer_screen.dart';
 import 'package:movieguess/screens/result_screen.dart';
+import 'package:movieguess/services/api_service.dart';
 import 'package:movieguess/services/game_controller.dart';
+import 'package:movieguess/services/multiplayer_controller.dart';
 import 'package:movieguess/theme/app_theme.dart';
 
 void main() {
@@ -28,6 +30,59 @@ void main() {
       await tester.ensureVisible(find.text('Join room'));
       await tester.pump();
       expect(find.text('Join room'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Multiplayer chat', () {
+    testWidgets('scrolls to the latest message when a new one arrives', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final api = _FakeMultiplayerApi(_roomStateWithMessages(12));
+      final controller = MultiplayerController(
+        credentials: const RoomCredentials(
+          roomCode: 'ABC123',
+          playerToken: 'token',
+          playerName: 'Player',
+          isHost: true,
+        ),
+        api: api,
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: MultiplayerRoomScreen(controller: controller),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final scrollController = tester
+          .widget<ListView>(find.byType(ListView))
+          .controller!;
+      expect(
+        scrollController.position.pixels,
+        closeTo(scrollController.position.maxScrollExtent, 1),
+      );
+
+      scrollController.jumpTo(0);
+      await tester.pump();
+      api.roomState = _roomStateWithMessages(13);
+      await controller.refresh();
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(
+        scrollController.position.pixels,
+        closeTo(scrollController.position.maxScrollExtent, 1),
+      );
       expect(tester.takeException(), isNull);
     });
   });
@@ -320,3 +375,45 @@ void main() {
     });
   });
 }
+
+class _FakeMultiplayerApi extends ApiService {
+  MultiplayerRoomState roomState;
+
+  _FakeMultiplayerApi(this.roomState);
+
+  @override
+  Future<MultiplayerRoomState> getRoomState(
+    RoomCredentials credentials,
+  ) async => roomState;
+}
+
+MultiplayerRoomState _roomStateWithMessages(int count) => MultiplayerRoomState(
+  roomCode: 'ABC123',
+  status: 'playing',
+  phase: 'playing',
+  players: const [],
+  leaderboard: const [],
+  roundNumber: 1,
+  totalRounds: 5,
+  question: const Question(
+    frameId: 1,
+    imageUrl: '/frame.png',
+    licenseName: 'CC0',
+    difficulty: 'easy',
+    questionNumber: 1,
+    totalQuestions: 5,
+    timeLimit: 60,
+  ),
+  timeRemaining: 60,
+  chat: List.generate(
+    count,
+    (index) => RoomChatMessage(
+      playerName: 'Friend',
+      text: index == count - 1 ? 'Newest guess $count' : 'Guess $index',
+      isCorrect: false,
+      pointsAwarded: 0,
+    ),
+  ),
+  correctTitle: null,
+  roundScores: const [],
+);
