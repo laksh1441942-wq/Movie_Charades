@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:movieguess/models/game_result.dart';
 import 'package:movieguess/models/multiplayer_room.dart';
 import 'package:movieguess/models/question.dart';
+import 'package:movieguess/screens/game_screen.dart';
 import 'package:movieguess/screens/multiplayer_screen.dart';
 import 'package:movieguess/screens/result_screen.dart';
 import 'package:movieguess/services/api_service.dart';
@@ -374,6 +375,86 @@ void main() {
       expect(controller.isGrading, isFalse, reason: 'result received');
     });
   });
+
+  group('Solo game feedback', () {
+    for (final correct in [true, false]) {
+      testWidgets(
+        'shows ${correct ? 'correct' : 'incorrect'} feedback after submitting',
+        (tester) async {
+          final controller = GameController(
+            api: _FakeGameApi(correct: correct),
+          );
+          addTearDown(controller.dispose);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.dark,
+              home: GameScreen(controller: controller),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.enterText(find.byType(TextField), '3 Idiots');
+          await tester.tap(find.text('Submit guess'));
+          await tester.pumpAndSettle();
+
+          expect(find.text(correct ? 'Correct!' : 'Wrong!'), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byType(ResultSheet),
+              matching: find.text('3 Idiots'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.text(correct ? 'That was it:' : 'Correct answer:'),
+            findsOneWidget,
+          );
+          expect(find.text('See Result'), findsNothing);
+          expect(find.text('View Answer'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  });
+}
+
+class _FakeGameApi extends ApiService {
+  final bool correct;
+
+  _FakeGameApi({required this.correct});
+
+  @override
+  Future<String> startGame() async => 'test-game';
+
+  @override
+  Future<QuestionResponse> getQuestion(String gameId) async =>
+      const QuestionResponse(
+        question: Question(
+          frameId: 1,
+          imageUrl: '/static/frames/demo.jpg',
+          licenseName: 'Demo',
+          difficulty: 'easy',
+          questionNumber: 1,
+          totalQuestions: 2,
+          timeLimit: 0,
+        ),
+        hasNext: true,
+      );
+
+  @override
+  Future<AnswerResult> submitAnswer({
+    required String gameId,
+    required int frameId,
+    required String answer,
+    required double responseTime,
+  }) async => AnswerResult(
+    correct: correct,
+    correctText: '3 Idiots',
+    points: correct ? 100 : 0,
+    score: correct ? 100 : 0,
+    streak: correct ? 1 : 0,
+  );
 }
 
 class _FakeMultiplayerApi extends ApiService {

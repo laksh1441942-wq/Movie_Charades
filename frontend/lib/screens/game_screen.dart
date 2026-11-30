@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../models/game_result.dart';
 import '../services/api_service.dart';
 import '../services/game_controller.dart';
 import '../theme/app_theme.dart';
@@ -34,6 +35,8 @@ class _GameView extends StatefulWidget {
 class _GameViewState extends State<_GameView> {
   GameController get game => GameScope.of(context);
   final answerController = TextEditingController();
+  GameController? _observedGame;
+  AnswerResult? _shownAnswer;
 
   @override
   void initState() {
@@ -42,9 +45,35 @@ class _GameViewState extends State<_GameView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final currentGame = GameScope.read(context);
+    if (identical(currentGame, _observedGame)) return;
+
+    _observedGame?.removeListener(_showAnswerResult);
+    _observedGame = currentGame;
+    currentGame.addListener(_showAnswerResult);
+  }
+
+  @override
   void dispose() {
+    _observedGame?.removeListener(_showAnswerResult);
     answerController.dispose();
     super.dispose();
+  }
+
+  void _showAnswerResult() {
+    final currentGame = _observedGame;
+    final answer = currentGame?.lastAnswer;
+    if (currentGame == null || answer == null || identical(answer, _shownAnswer)) {
+      return;
+    }
+
+    _shownAnswer = answer;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(_observedGame?.lastAnswer, answer)) return;
+      openResult();
+    });
   }
 
   Future<void> submit() async {
@@ -177,7 +206,6 @@ class _GameViewState extends State<_GameView> {
             _ActionBar(
               answered: answered,
               isGrading: game.isGrading,
-              isLastQuestion: game.answeredCount >= game.totalQuestions,
               onNext: openResult,
               onSubmit: submit,
             ),
@@ -225,14 +253,12 @@ class _GameViewState extends State<_GameView> {
 class _ActionBar extends StatelessWidget {
   final bool answered;
   final bool isGrading;
-  final bool isLastQuestion;
   final VoidCallback onNext;
   final VoidCallback onSubmit;
 
   const _ActionBar({
     required this.answered,
     required this.isGrading,
-    required this.isLastQuestion,
     required this.onNext,
     required this.onSubmit,
   });
@@ -254,7 +280,7 @@ class _ActionBar extends StatelessWidget {
                           width: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(isLastQuestion ? 'See Results' : 'See Result'),
+                        : const Text('View Answer'),
                 )
               : FilledButton(
                   onPressed: isGrading ? null : onSubmit,
