@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy.orm import sessionmaker
 
-from app.models import MovieFrame
+from app.models import Movie, MovieFrame
 from scripts import import_frames
 
 
@@ -61,6 +61,31 @@ def test_imports_frame_and_license_metadata(tmp_path, db, monkeypatch):
     assert frame.license_name == "CC BY 4.0"
     assert frame.attribution == "Film creator"
     assert frame.source_timestamp_ms == 12000
+
+
+def test_deactivates_frames_missing_from_manifest(tmp_path, db, monkeypatch):
+    static_dir = tmp_path / "static"
+    frame_file = static_dir / "frames" / "new-frame.jpg"
+    frame_file.parent.mkdir(parents=True)
+    frame_file.write_bytes(b"new frame")
+    manifest = tmp_path / "frames.csv"
+    write_manifest(manifest, "frames/new-frame.jpg")
+
+    old_movie = Movie(title="Removed Demo")
+    db.add(old_movie)
+    db.flush()
+    old_frame = MovieFrame(
+        movie_id=old_movie.id,
+        image_path="frames/removed-frame.jpg",
+        license_name="Original procedural demo illustration",
+    )
+    db.add(old_frame)
+    db.commit()
+    configure_import(monkeypatch, db, static_dir)
+
+    assert import_frames.import_manifest(manifest) == 1
+    db.refresh(old_frame)
+    assert old_frame.is_active is False
 
 
 def test_rejects_paths_outside_static_dir(tmp_path, db, monkeypatch):

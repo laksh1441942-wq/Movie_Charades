@@ -70,7 +70,9 @@ noncommercial use does not by itself grant permission. The manifest columns are
 The importer verifies that each image exists under `backend/app/static/` and
 stores its rights metadata with the frame. It never imports a full movie file.
 Attribution and source/license information are shown alongside each frame in
-the game.
+the game. The manifest is the active frame list: re-importing it disables
+previously imported frames that were removed from the manifest, while
+preserving their historical game records.
 If you already extracted stills, put them in `backend/app/static/frames/` and
 create equivalent manifest rows instead.
 

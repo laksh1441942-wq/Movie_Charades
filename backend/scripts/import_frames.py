@@ -22,7 +22,7 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def import_manifest(manifest: Path) -> int:
-    """Validate and import frame rows, retaining each row's license provenance."""
+    """Validate the manifest and synchronize active frames, retaining provenance."""
     if not manifest.is_file():
         raise FileNotFoundError(
             f"Frame manifest not found: {manifest}. Generate it first with "
@@ -32,6 +32,7 @@ def import_manifest(manifest: Path) -> int:
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     imported = 0
+    manifest_paths: set[str] = set()
     try:
         with manifest.open(newline="", encoding="utf-8") as file:
             reader = csv.DictReader(file)
@@ -75,6 +76,7 @@ def import_manifest(manifest: Path) -> int:
                     db.flush()
 
                 stored_path = image_path.relative_to(STATIC_DIR.resolve()).as_posix()
+                manifest_paths.add(stored_path)
                 frame = db.execute(
                     select(MovieFrame).where(MovieFrame.image_path == stored_path)
                 ).scalar_one_or_none()
@@ -92,6 +94,12 @@ def import_manifest(manifest: Path) -> int:
                 frame.category = (row.get("category") or "").strip() or None
                 frame.is_active = True
                 imported += 1
+
+        if manifest_paths:
+            frames = db.execute(select(MovieFrame).where(MovieFrame.is_active.is_(True))).scalars()
+            for frame in frames:
+                if frame.image_path not in manifest_paths:
+                    frame.is_active = False
 
         db.commit()
         return imported
