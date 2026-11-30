@@ -6,6 +6,9 @@ from pydantic import BaseModel, Field
 class QuestionOut(BaseModel):
     frame_id: int = Field(..., description="Unique id of the frame to answer.")
     image_url: str = Field(..., description="URL of the movie frame clue.")
+    title_hint: str | None = Field(
+        None, description="Masked movie title hint; never includes the movie title."
+    )
     license_name: str = Field(..., description="License or rights basis for the still.")
     attribution: str | None = Field(None, description="Required credit for the still, if any.")
     source_url: str | None = Field(None, description="Source or license details URL.")

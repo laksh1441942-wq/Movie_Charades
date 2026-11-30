@@ -137,7 +137,18 @@ class _GameViewState extends State<_GameView> {
                           totalQuestions: question.totalQuestions,
                         ),
                         SizedBox(height: compact ? 12 : 20),
-                        SizedBox(height: compact ? 14 : 24),
+                        if (question.titleHint != null) ...[
+                          Text(
+                            question.titleHint!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: compact ? 14 : 24),
+                        ],
                         ClipRRect(
                           borderRadius: BorderRadius.circular(18),
                           child: AspectRatio(

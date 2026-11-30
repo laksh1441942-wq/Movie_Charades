@@ -2,6 +2,7 @@
 class Question {
   final int frameId;
   final String imageUrl;
+  final String? titleHint;
   final String licenseName;
   final String? attribution;
   final String? sourceUrl;
@@ -14,6 +15,7 @@ class Question {
   const Question({
     required this.frameId,
     required this.imageUrl,
+    this.titleHint,
     required this.licenseName,
     this.attribution,
     this.sourceUrl,
@@ -27,6 +29,7 @@ class Question {
   factory Question.fromJson(Map<String, dynamic> json) => Question(
         frameId: json['frame_id'] as int,
         imageUrl: json['image_url'] as String,
+        titleHint: json['title_hint'] as String?,
         licenseName: json['license_name'] as String,
         attribution: json['attribution'] as String?,
         sourceUrl: json['source_url'] as String?,

@@ -183,8 +183,9 @@ data. See [Render's free instance limits](https://render.com/docs/free).
 | `GET` | `/api/game/stats` | Best finished score |
 | `GET` | `/static/frames/{file}` | Serve an imported frame image |
 
-The question payload contains a frame id and image URL, but no movie title. The
-answer is revealed only after submission.
+The question payload contains a frame id, image URL, and a
+masked title hint that preserves word breaks without revealing the movie title.
+The answer is revealed only after submission.
 
 ### Multiplayer endpoints
 

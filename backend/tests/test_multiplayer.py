@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.database import Base, get_db
 from app.main import app
 from app.models import MultiplayerRoom, RoomRound
+from app.services import frame_service
 
 
 @pytest.fixture
@@ -52,6 +53,7 @@ def test_correct_guesses_score_by_order_and_hide_answer_in_chat(
     active = client.get(state_url, headers=headers).json()
     frame_id = active["question"]["frame_id"]
     title = next(frame.movie.title for frame in sample_frames if frame.id == frame_id)
+    assert active["question"]["title_hint"] == frame_service.build_title_hint(title)
 
     for wrong_guess in ("Not this movie", "Definitely not this one"):
         response = client.post(

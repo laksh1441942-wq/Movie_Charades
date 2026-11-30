@@ -78,6 +78,7 @@ def next_question(db: Session, game_id: str, difficulty: str | None = None) -> N
         frame,
         question_number=game.question_number + 1,
         total_questions=game.total_questions,
+        include_title_hint=True,
     )
     db.add(FrameGameAnswer(game_id=game.id, frame_id=frame.id))
     db.commit()

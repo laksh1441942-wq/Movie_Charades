@@ -299,6 +299,7 @@ def room_state(
             current_round.frame,
             question_number=current_round.round_number,
             total_questions=room.total_rounds,
+            include_title_hint=True,
         )
         if phase == "playing":
             deadline = current_round.started_at + timedelta(seconds=ROUND_SECONDS)

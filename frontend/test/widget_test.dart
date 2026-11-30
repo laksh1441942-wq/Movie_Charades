@@ -65,6 +65,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
 
+      expect(find.text('_ _ _ _'), findsOneWidget);
       final scrollController = tester
           .widget<ListView>(find.byType(ListView))
           .controller!;
@@ -115,6 +116,7 @@ void main() {
         'question': {
           'frame_id': 9,
           'image_url': '/static/frames/opaque.png',
+          'title_hint': '_   _ _ _ _ _ _',
           'license_name': 'CC0',
           'attribution': null,
           'source_url': null,
@@ -150,6 +152,7 @@ void main() {
       expect(state.chat.single.text, 'Guessed correctly!');
       expect(state.correctTitle, isNull);
       expect(state.question?.frameId, 9);
+      expect(state.question?.titleHint, '_   _ _ _ _ _ _');
     });
   });
 
@@ -158,6 +161,7 @@ void main() {
       final question = Question.fromJson({
         'frame_id': 15,
         'image_url': '/static/frames/clue.jpg',
+        'title_hint': '_ _ _ _',
         'license_name': 'CC BY 4.0',
         'attribution': 'Creator',
         'source_url': 'https://example.com/source',
@@ -170,6 +174,7 @@ void main() {
 
       expect(question.frameId, 15);
       expect(question.imageUrl, '/static/frames/clue.jpg');
+      expect(question.titleHint, '_ _ _ _');
       expect(question.difficulty, 'medium');
       expect(question.timeLimit, 10);
     });
@@ -433,6 +438,7 @@ class _FakeGameApi extends ApiService {
         question: Question(
           frameId: 1,
           imageUrl: '/static/frames/demo.jpg',
+          titleHint: '_   _ _ _ _ _ _',
           licenseName: 'Demo',
           difficulty: 'easy',
           questionNumber: 1,
@@ -479,6 +485,7 @@ MultiplayerRoomState _roomStateWithMessages(int count) => MultiplayerRoomState(
   question: const Question(
     frameId: 1,
     imageUrl: '/frame.png',
+    titleHint: '_ _ _ _',
     licenseName: 'CC0',
     difficulty: 'easy',
     questionNumber: 1,

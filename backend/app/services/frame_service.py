@@ -34,15 +34,22 @@ def select_frame(
     return random.choice(frames) if frames else None
 
 
+def build_title_hint(title: str) -> str:
+    """Mask every non-space character while retaining the title's word breaks."""
+    return "   ".join(" ".join("_" for _ in word) for word in title.split())
+
+
 def build_frame_question(
     frame: MovieFrame,
     *,
     question_number: int,
     total_questions: int,
+    include_title_hint: bool = False,
 ) -> QuestionOut:
     return QuestionOut(
         frame_id=frame.id,
         image_url=f"/static/{frame.image_path}",
+        title_hint=build_title_hint(frame.movie.title) if include_title_hint else None,
         license_name=frame.license_name,
         attribution=frame.attribution,
         source_url=frame.source_url,

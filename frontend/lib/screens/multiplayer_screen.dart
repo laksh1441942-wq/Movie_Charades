@@ -583,6 +583,19 @@ class _MultiplayerRoomScreenState extends State<MultiplayerRoomScreen> {
                     ],
                   ),
                 ),
+                if (question.titleHint != null)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(16, compact ? 4 : 8, 16, 8),
+                    child: Text(
+                      question.titleHint!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Container(

@@ -43,6 +43,29 @@ class TestFramePayload:
         assert values["question_number"] == 2
         assert "movie" not in values
         assert frame.movie.title not in str(values)
+        assert values["title_hint"] is None
+
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("Dune", "_ _ _ _"),
+            ("3 Idiots", "_   _ _ _ _ _ _"),
+        ],
+    )
+    def test_builds_masked_title_hint(self, title: str, expected: str):
+        assert frame_service.build_title_hint(title) == expected
+
+    def test_adds_title_hint_only_when_requested(self, db: Session, sample_frames):
+        frame = sample_frames[0]
+        payload = frame_service.build_frame_question(
+            frame,
+            question_number=1,
+            total_questions=10,
+            include_title_hint=True,
+        )
+
+        assert payload.title_hint == "_   _ _ _ _ _ _"
+        assert frame.movie.title not in payload.title_hint
 
 
 class TestServedFrames:

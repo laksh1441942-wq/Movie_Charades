@@ -60,6 +60,7 @@ class TestGameEndpoints:
         assert set(question.keys()) == {
             "frame_id",
             "image_url",
+            "title_hint",
             "license_name",
             "attribution",
             "source_url",
@@ -70,6 +71,7 @@ class TestGameEndpoints:
             "time_limit",
         }
         assert question["image_url"].startswith("/static/frames/")
+        assert question["title_hint"]
         assert question["question_number"] == 1
 
     def test_answer_and_finish_round_trip(self, client, sample_frames):
