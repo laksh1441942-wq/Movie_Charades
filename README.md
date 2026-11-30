@@ -4,10 +4,10 @@ A movie-guessing game: play solo or create/join a room with friends, study a
 randomly selected frame, and guess its movie title.
 
 The app is Flutter, the API is FastAPI, and game/frame metadata is stored in
-PostgreSQL. The repository includes ten original generated placeholder illustrations for
-testing the gameplay flow; they are not movie stills. It does not include
-movie files or copyrighted footage. Add only footage and frames you have
-permission to use.
+PostgreSQL. The repository includes sixteen original generated placeholder
+illustrations for testing the gameplay flow; they are not movie stills. It
+does not include movie files or copyrighted footage. Add only footage and
+frames you have permission to use.
 
 ## Solo game
 
@@ -93,7 +93,7 @@ cp .env.example .env
 pip install -r requirements.txt
 ```
 
-The repository includes ten generated demo placeholders and the matching
+The repository includes sixteen generated demo placeholders and the matching
 `data/frames.csv` manifest. They are fictional scenes, not real movie frames.
 Import them from `backend/` to try the game flow:
 

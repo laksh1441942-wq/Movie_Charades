@@ -110,5 +110,5 @@ def test_imports_bundled_demo_frames(db, monkeypatch):
     manifest = backend_dir / "data" / "frames.csv"
     configure_import(monkeypatch, db, static_dir)
 
-    assert import_frames.import_manifest(manifest) == 10
-    assert db.query(MovieFrame).count() == 10
+    assert import_frames.import_manifest(manifest) == 16
+    assert db.query(MovieFrame).count() == 16
