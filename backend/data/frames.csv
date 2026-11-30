@@ -1,5 +1,5 @@
 movie_title,image_path,license,source_url,attribution,source_timestamp_ms,difficulty,category
-captian america civil war,frames/captian_america_civil_war.jpg,Original procedural demo illustration,,,12000,easy,coastal
+captain america civil war,frames/captian_america_civil_war.jpg,Original procedural demo illustration,,,12000,easy,coastal
 despicable me,frames/despicable_me.jpg,Original procedural demo illustration,,,24000,medium,city
 doctor strange,frames/doctor_strange.jpg,Original procedural demo illustration,,,36000,medium,desert
 dune,frames/dune.jpg,Original procedural demo illustration,,,48000,hard,underwater
